@@ -71,6 +71,16 @@ class User(UserMixin,database.Model):
         query = sa.select(sa.func.count()).select_from(self.following.select().subquery())
         return database.session.scalar(query)
 
+    def following_posts(self):
+        Author = so.aliased(User)
+        Follower = so.aliased(User)
+        return (
+            sa.select(Post)
+            .join(Post.author.of_type(Author))
+            .join(Author.followers.of_type(Follower))
+            .where(Follower.id == self.id)
+            .order_by(Post.timestamp.desc())
+            )
 
 
 class Post(database.Model):
