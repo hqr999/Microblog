@@ -20,10 +20,7 @@ def index():
         database.session.commit()
         flash('Seu post já está no ar!')
         return redirect(url_for('index'))
-    posts = [
-        {"author": {"username": "John"}, "body": "Dia lindo em Portland"},
-        {"author": {"username": "Susan"}, "body": "Os filmes dos Vingadores são tão legais!!"},
-    ]
+    posts = database.session.scalars(current_user.following_posts()).all()
 
     return render_template("index.html", title="Página Inicial", posts=posts)
 
