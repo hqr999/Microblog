@@ -64,7 +64,7 @@ class User(UserMixin,database.Model):
 
 
     def followers_count(self):
-        query = sa.select(sa.func.count()).select_from(self.followers.select.subquery())
+        query = sa.select(sa.func.count()).select_from(self.followers.select().subquery())
         return database.session.scalar(query)
 
     def following_count(self):
