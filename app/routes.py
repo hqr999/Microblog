@@ -1,19 +1,25 @@
 from flask import render_template, flash, redirect, url_for, request
 from app import flask_app, database
-from app.forms import EmptyForm, LoginForm, RegistrationForm
+from app.forms import EmptyForm, LoginForm, PostForm, RegistrationForm
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa 
-from app.models import User
+from app.models import User, Post
 from urllib.parse import urlsplit 
 from datetime import datetime, timezone
 from app.forms import EditorProfileForm
 
 
-@flask_app.route("/")
-@flask_app.route("/index")
+@flask_app.route("/", methods=['GET','POST'])
+@flask_app.route("/index", methods=['GET','POST'])
 @login_required
 def index():
-    user = {"username": "Henrique"}
+    form = PostForm()
+    if form.validate_on_submit():
+        post = Post(body=form.post.data, author=current_user)
+        database.session.add(post)
+        database.session.commit()
+        flash('Seu post já está no ar!')
+        return redirect(url_for('index'))
     posts = [
         {"author": {"username": "John"}, "body": "Dia lindo em Portland"},
         {"author": {"username": "Susan"}, "body": "Os filmes dos Vingadores são tão legais!!"},
