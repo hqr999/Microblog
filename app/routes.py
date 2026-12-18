@@ -1,6 +1,6 @@
 from flask import render_template, flash, redirect, url_for, request
 from app import flask_app, database
-from app.forms import LoginForm, RegistrationForm
+from app.forms import EmptyForm, LoginForm, RegistrationForm
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa 
 from app.models import User
@@ -75,7 +75,8 @@ def user(username):
             {'author': user, 'body': 'Teste post #2'}
     ]
 
-    return render_template('user.html',user=user,posts=posts)
+    form = EmptyForm()
+    return render_template('user.html',user=user,posts=posts, form=form)
 
 
 
@@ -102,3 +103,46 @@ def edit_profile():
         form.about_me.data = current_user.about_me
 
     return render_template('edit_profile.html', title='Editar Perfil',form=form)
+
+
+
+@flask_app.route('/follow/<username>', methods=['POST'])
+@login_required
+def follow(username):
+    form = EmptyForm()
+
+    if form.validate_on_submit():
+        user = database.session.scalar(sa.select(User).where(User.username == username))
+        if user is None:
+            flash(f'Usuário {username} não encontrado.')
+            return redirect(url_for('index'))
+        if user == current_user:
+            flash('Você não pode seguir a si mesmo!')
+            return redirect(url_for('user',username=username))
+        current_user.follow(user)
+        database.session.commit()
+        flash(f'Você está seguindo {username}')
+        return redirect(url_for('user',username=username))
+    else:
+        return redirect(url_for('index'))
+
+
+
+@flask_app.route('/unfollow/<username>')
+@login_required
+def unfollow(username):
+    form = EmptyForm()
+    if form.validate_on_submit():
+        user = database.session.scalar(sa.select(User).where(User.username == username))
+        if user is None:
+            flash(f'Usuário {username} não encontrado.')
+            return redirect(url_for('index'))
+        if user == current_user:
+            flash('Você não pode deixar de seguir a si mesmo!')
+            return redirect(url_for('user',username=username))
+        current_user.unfollow(user)
+        database.session.commit()
+        flash(f'Você está seguindo {username}')
+        return redirect(url_for('user',username=username))
+    else:
+        return redirect(url_for('index'))

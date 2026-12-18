@@ -51,3 +51,8 @@ class EditorProfileForm(FlaskForm):
 
             if user is not None:
                 raise ValidationError('Por favor user um nome de usuário diferente')
+
+
+
+class EmptyForm(FlaskForm):
+    submit = SubmitField('Submit')
