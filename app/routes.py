@@ -22,7 +22,7 @@ def index():
         return redirect(url_for('index'))
     posts = database.session.scalars(current_user.following_posts()).all()
 
-    return render_template("index.html", title="Página Inicial", posts=posts)
+    return render_template("index.html", title="Página Inicial",form=form,posts=posts)
 
 
 @flask_app.route("/login", methods=["GET", "POST"])
@@ -149,3 +149,11 @@ def unfollow(username):
         return redirect(url_for('user',username=username))
     else:
         return redirect(url_for('index'))
+
+
+@flask_app.route('/explorar')
+@login_required
+def explore():
+    query = sa.select(Post).order_by(Post.timestamp.desc())
+    posts = database.session.scalars(query).all()
+    return render_template('index.html',title='Explorar', posts=posts)
