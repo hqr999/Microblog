@@ -20,9 +20,11 @@ def index():
         database.session.commit()
         flash('Seu post já está no ar!')
         return redirect(url_for('index'))
-    posts = database.session.scalars(current_user.following_posts()).all()
+    
+    page = request.args.get('page',1,type=int)
+    posts = database.paginate(current_user.following_posts(), page=page, per_page=flask_app.config['POSTS_PER_PAGE'],error_out=false)
 
-    return render_template("index.html", title="Página Inicial",form=form,posts=posts)
+    return render_template("index.html", title="Página Inicial",form=form,posts=posts.items)
 
 
 @flask_app.route("/login", methods=["GET", "POST"])
@@ -154,6 +156,7 @@ def unfollow(username):
 @flask_app.route('/explorar')
 @login_required
 def explore():
+    page = request.args.get('page',1,type=int)
     query = sa.select(Post).order_by(Post.timestamp.desc())
-    posts = database.session.scalars(query).all()
-    return render_template('index.html',title='Explorar', posts=posts)
+    posts = database.paginate(query, page=page,per_page=flask_app.config['POSTS_PER_PAGE'], error_out=False)
+    return render_template('index.html',title='Explorar', posts=posts.items)
