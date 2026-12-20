@@ -22,9 +22,14 @@ def index():
         return redirect(url_for('index'))
     
     page = request.args.get('page',1,type=int)
-    posts = database.paginate(current_user.following_posts(), page=page, per_page=flask_app.config['POSTS_PER_PAGE'],error_out=false)
+    posts = database.paginate(current_user.following_posts(), page=page, per_page=flask_app.config['POSTS_PER_PAGE'],error_out=False)
+    next_url = url_for('index', page=posts.next_num) \
+            if posts.has_next else None 
+    
+    prev_url = url_for('index', page=posts.prev_num) \
+            if posts.has_prev else None
 
-    return render_template("index.html", title="Página Inicial",form=form,posts=posts.items)
+    return render_template("index.html", title="Página Inicial",form=form,posts=posts.items, next_url=next_url, prev_url=prev_url)
 
 
 @flask_app.route("/login", methods=["GET", "POST"])
@@ -159,4 +164,9 @@ def explore():
     page = request.args.get('page',1,type=int)
     query = sa.select(Post).order_by(Post.timestamp.desc())
     posts = database.paginate(query, page=page,per_page=flask_app.config['POSTS_PER_PAGE'], error_out=False)
-    return render_template('index.html',title='Explorar', posts=posts.items)
+    next_url = url_for('explore', page=posts.next_num) \
+            if posts.has_next else None 
+    prev_url = url_for('explore',page=posts.prev_num) \
+            if posts.has_prev else None 
+
+    return render_template('index.html',title='Explorar', posts=posts.items,next_url=next_url,prev_url=prev_url)
