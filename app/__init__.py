@@ -6,6 +6,7 @@ from flask_migrate import Migrate
 from flask_login import LoginManager
 import logging 
 from logging.handlers import SMTPHandler, RotatingFileHandler
+from flask_email import Mail 
 
 
 flask_app = Flask(__name__)
@@ -14,7 +15,7 @@ database = SQLAlchemy(flask_app)
 migrate = Migrate(flask_app, database)
 login = LoginManager(flask_app)
 login.login_view = 'login'
-
+mail = Mail(app)
 
 if not flask_app.debug:
     if flask_app.config['MAIL_SERVER']:
