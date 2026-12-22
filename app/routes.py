@@ -1,3 +1,5 @@
+from turtle import title
+
 from flask import render_template, flash, redirect, url_for, request
 from app import flask_app, database
 from app.forms import EmptyForm, LoginForm, PostForm, RegistrationForm
@@ -7,7 +9,8 @@ from app.models import User, Post
 from urllib.parse import urlsplit 
 from datetime import datetime, timezone
 from app.forms import EditorProfileForm
-
+from app.forms import ResetPwdReqForm
+from app.email import envia_email 
 
 @flask_app.route("/", methods=['GET','POST'])
 @flask_app.route("/index", methods=['GET','POST'])
@@ -172,3 +175,18 @@ def explore():
             if posts.has_prev else None 
 
     return render_template('index.html',title='Explorar', posts=posts.items,next_url=next_url,prev_url=prev_url)
+
+
+@flask_app.route('/requisicao_de_redefinir_senha')
+def redefinir_senha():
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+    form = ResetPwdReqForm()
+    if form.validate_on_submit():
+        user = database.session.scalar(sa.select(User).where(User.email == form.email.data))
+        if user:
+            envia_email(user)
+        flash('Chque seu email para ver as instruções de como redefinir sua senha')
+        return redirect(url_for('login'))
+
+    return render_template('redefinir_senha.html',title='Redefinir a senha', form=form)
