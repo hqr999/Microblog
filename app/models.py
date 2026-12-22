@@ -1,12 +1,13 @@
 from hashlib import md5
+from time import time
 from typing import Optional
 import sqlalchemy as sa 
 import sqlalchemy.orm as so 
-from app import database, login
+from app import database, flask_app, login
 from datetime import datetime, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
-
+import jwt
 
 followers = sa.Table('followers', database.metadata, sa.Column('follower_id', sa.Integer, sa.ForeignKey('user.id'), primary_key=True), sa.Column('followed_id', sa.Integer, sa.ForeignKey('user.id'), primary_key=True))
 
@@ -84,6 +85,18 @@ class User(UserMixin,database.Model):
             .order_by(Post.timestamp.desc())
             )
 
+
+    def get_reset_pwd_token(self,exp_time=600):
+        return jwt.encode({'redefinir-senha':self.id,'exp':time() + exp_time},flask_app.config['SECRET_KEY'],algorithm='HS256')
+    
+    @staticmethod
+    def verify_reset_pwd_token(token):
+        try:
+            id = jwt.decode(token,flask_app.config['SECRET_KEY'],algorithms=['HS256'])['redefinir-senha']
+        except Exception:
+            return
+
+        return database.session.get(User, id)
 
 class Post(database.Model):
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
