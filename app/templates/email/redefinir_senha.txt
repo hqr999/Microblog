@@ -1,0 +1,11 @@
+Caro {{ user.username }},
+
+Para redefinir a sua senha, clique no seguinte link abaixo:
+
+{{ url_for('redefinir_senha', token=token, _external=True) }}
+
+Se não requisitou essa redefinição de senha, ignore essa mensagem.
+
+Com cumprimentos,
+
+Time do Microblog

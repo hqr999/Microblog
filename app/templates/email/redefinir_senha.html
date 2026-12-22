@@ -1,0 +1,19 @@
+<html>
+  <body>
+    <p>Caro {{ user.username }},</p>
+    <p>
+      Para redefinir a sua senha, clique no seguinte link abaixo:
+      <a href="{{ url_for('redefinir_senha', token=token,_external=True) }}"
+        >Clique Aqui</a
+      >
+    </p>
+    <p>
+      Alternativamente, você pode colar o seguinte link na barra de endereço do
+      seu browser:
+    </p>
+    <p>{{ url_for('redefinir_senha',token=token,_external=True)}}</p>
+    <p>Se não requisitou essa redefinição de senha, ignore essa mensagem.</p>
+    <p>Com cumprimentos,</p>
+    <p>Time do Microblog</p>
+  </body>
+</html>
