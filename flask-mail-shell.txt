@@ -1,0 +1,44 @@
+FLASK-MAIL IN THE FLASK SHELL (Chapter 10.2)
+============================================
+
+SETUP (once)
+------------
+1. cp .env-template .env
+2. Fill MAIL_USERNAME / MAIL_PASSWORD from Mailtrap:
+   Sandboxes > your sandbox > Integration > SMTP
+3. Nothing to export: python-dotenv loads .env when you run `flask`.
+
+
+SEND A TEST EMAIL
+-----------------
+$ flask shell
+
+>>> from flask_mail import Message
+>>> from app import mail
+>>> msg = Message('test subject',
+...               sender=app.config['ADMINS'][0],
+...               recipients=['dest@example.com'])
+>>> msg.body = 'text body'
+>>> msg.html = '<h1>HTML body</h1>'
+>>> mail.send(msg)
+
+In the sandbox the sender/recipient addresses are fake and never delivered.
+The message appears in the Messages tab of the sandbox.
+
+
+SAME THING VIA THE WRAPPER (app/email.py)
+-----------------------------------------
+>>> from app.email import envia_email
+>>> envia_email('assunto', app.config['ADMINS'][0], ['dest@example.com'],
+...             'corpo em texto', '<h1>corpo em HTML</h1>')
+
+Signature: envia_email(assunto, remetentes, destinatarios, text_body, html_body)
+
+
+NOTES
+-----
+- `app` in the shell is the Flask app object, provided by `flask shell`.
+  `from app import mail` still imports from the app/ package - no conflict.
+- Config var is MAIL_USE_TLS, not MAIL_TLS. Flask-Mail ignores any other name.
+- The Chapter 7 SMTPHandler only sends error emails when debug is OFF.
+  .flaskenv sets FLASK_DEBUG=1, so run with FLASK_DEBUG=0 to test it.
