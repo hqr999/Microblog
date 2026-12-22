@@ -1,4 +1,4 @@
-Caro {{ user.username }},
+Caro/Cara {{ user.username }},
 
 Para redefinir a sua senha, clique no seguinte link abaixo:
 
