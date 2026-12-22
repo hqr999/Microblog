@@ -23,7 +23,7 @@ if not flask_app.debug:
         if flask_app.config['MAIL_USERNAME'] or flask_app.config['MAIL_PASSWORD']:
             auth = (flask_app.config['MAIL_USERNAME'], flask_app.config['MAIL_PASSWORD'])
         secure = None
-        if flask_app.config['MAIL_TLS']:
+        if flask_app.config['MAIL_USE_TLS']:
             secure = ()
         mail_handler = SMTPHandler(
             mailhost=(flask_app.config['MAIL_SERVER'], flask_app.config['MAIL_PORT']),
