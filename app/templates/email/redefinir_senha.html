@@ -1,6 +1,6 @@
 <html>
   <body>
-    <p>Caro {{ user.username }},</p>
+    <p>Caro/Cara {{ user.username }},</p>
     <p>
       Para redefinir a sua senha, clique no seguinte link abaixo:
       <a href="{{ url_for('redefinir_senha', token=token,_external=True) }}"

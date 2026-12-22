@@ -66,3 +66,9 @@ class PostForm(FlaskForm):
 class ResetPwdReqForm(FlaskForm):
     email = StringField('Email',validators=[DataRequired(), Email()])
     submit = SubmitField('Solicite para redefinir a senha')
+
+
+class ResetPwdForm(FlaskForm):
+    pwd = PasswordField('Senha',validators=[DataRequired()])
+    pwd2 = PasswordField('Repita a Senha',validators=[DataRequired(),EqualTo('pwd')])
+    submit = SubmitField('Redefinir Senha')

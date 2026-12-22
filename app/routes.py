@@ -1,5 +1,3 @@
-from turtle import title
-
 from flask import render_template, flash, redirect, url_for, request
 from app import flask_app, database
 from app.forms import EmptyForm, LoginForm, PostForm, RegistrationForm
@@ -9,7 +7,7 @@ from app.models import User, Post
 from urllib.parse import urlsplit 
 from datetime import datetime, timezone
 from app.forms import EditorProfileForm
-from app.forms import ResetPwdReqForm
+from app.forms import ResetPwdReqForm,ResetPwdForm
 from app.email import envia_email, envia_email_redef_senha 
 
 @flask_app.route("/", methods=['GET','POST'])
@@ -177,8 +175,8 @@ def explore():
     return render_template('index.html',title='Explorar', posts=posts.items,next_url=next_url,prev_url=prev_url)
 
 
-@flask_app.route('/requisicao_de_redefinir_senha')
-def redefinir_senha():
+@flask_app.route('/requisicao_redefinir_senha',methods=['GET','POST'])
+def requisicao_redefinir_senha():
     if current_user.is_authenticated:
         return redirect(url_for('index'))
     form = ResetPwdReqForm()
@@ -189,4 +187,22 @@ def redefinir_senha():
         flash('Chque seu email para ver as instruções de como redefinir sua senha')
         return redirect(url_for('login'))
 
-    return render_template('redefinir_senha.html',title='Redefinir a senha', form=form)
+    return render_template('requisicao_redefinir_senha.html',title='Redefinir a senha', form=form)
+
+
+
+@flask_app.route('/redefinir_senha/<token>',methods=['GET','POST'])
+def redefinir_senha(token):
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+
+    user = User.verify_reset_pwd_token(token)
+    if not user:
+        return redirect(url_for('index'))
+    form = ResetPwdForm()
+    if form.validate_on_submit():
+        user.set_pwd(form.pwd.data)
+        database.session.commit()
+        flash('Sua senha foi redefinida.')
+        return redirect(url_for('login'))
+    return render_template('redefinir_senha.html',form=form)
