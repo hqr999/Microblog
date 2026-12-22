@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from app.forms import EditorProfileForm
 from app.forms import ResetPwdReqForm
-from app.email import envia_email 
+from app.email import envia_email, envia_email_redef_senha 
 
 @flask_app.route("/", methods=['GET','POST'])
 @flask_app.route("/index", methods=['GET','POST'])
@@ -185,7 +185,7 @@ def redefinir_senha():
     if form.validate_on_submit():
         user = database.session.scalar(sa.select(User).where(User.email == form.email.data))
         if user:
-            envia_email(user)
+            envia_email_redef_senha(user)
         flash('Chque seu email para ver as instruções de como redefinir sua senha')
         return redirect(url_for('login'))
 
