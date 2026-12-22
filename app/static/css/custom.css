@@ -1,0 +1,34 @@
+/* ==========================================================
+   Customizacao de cores do Microblog
+   Bootstrap 5.3 expoe variaveis CSS - nao precisa de Sass.
+   Este arquivo e carregado DEPOIS do bootstrap.min.css.
+   ========================================================== */
+
+/* Suas cores, em um lugar so. Mude aqui e o resto acompanha. */
+:root {
+  --cor-navbar-fundo: #0dcaf0;
+  --cor-navbar-texto: rgba(255, 255, 255, 0.75);
+  --cor-navbar-hover: #6610f2;
+  --cor-navbar-ativo: #ffd43b;
+}
+
+/* O seletor usa .navbar.navbar-custom (duas classes) de proposito:
+   precisa de especificidade maior que .navbar[data-bs-theme=dark],
+   senao o tema escuro do Bootstrap ganha e nada muda. */
+.navbar.navbar-custom {
+  /* Fundo: o Bootstrap NAO tem --bs-navbar-bg, entao vai direto. */
+  background-color: var(--cor-navbar-fundo);
+
+  /* Cor das letras dos links (Home, Explorar, Entrar...) */
+  --bs-navbar-color: var(--cor-navbar-texto);
+  --bs-navbar-hover-color: var(--cor-navbar-hover);
+  --bs-navbar-active-color: var(--cor-navbar-ativo);
+  --bs-navbar-disabled-color: rgba(255, 255, 255, 0.35);
+
+  /* A marca "Microblog" */
+  --bs-navbar-brand-color: var(--cor-navbar-texto);
+  --bs-navbar-brand-hover-color: var(--cor-navbar-ativo);
+
+  /* Borda do botao hamburguer (aparece em tela estreita) */
+  --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.3);
+}
