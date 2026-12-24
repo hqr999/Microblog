@@ -7,7 +7,7 @@ from flask_login import LoginManager
 import logging 
 from logging.handlers import SMTPHandler, RotatingFileHandler
 from flask_mail import Mail
-
+from flask_moment import Moment
 
 flask_app = Flask(__name__)
 flask_app.config.from_object(Config)
@@ -16,6 +16,8 @@ migrate = Migrate(flask_app, database)
 login = LoginManager(flask_app)
 login.login_view = 'login'
 mail = Mail(flask_app)
+moment = Moment(flask_app)
+
 
 if not flask_app.debug:
     if flask_app.config['MAIL_SERVER']:
