@@ -1,27 +1,9 @@
 {% extends "base.html" %}
+{% import "bootstrap_wtf.html" as wtf %}
 
 {% block content %}
 <h1>Entrar</h1>
-<form action="" method="post" novalidate>
-  {{ form.hidden_tag() }}
-  <p>
-      {{ form.username.label }}<br>
-      {{ form.username(size=32) }}<br>
-      {% for err in form.username.errors %}
-        <span style="color: red">[{{ err }}]</span>
-      {% endfor %}
-  </p>
-  <p>
-      {{ form.password.label }}<br>
-      {{ form.password(size=32) }}<br>
-      {% for err in form.password.errors %}
-        <span style="color: red">[{{ err }}]</span>
-      {% endfor %}
-
-  </p>
-  <p>{{ form.remember_me() }} {{ form.remember_me.label }}</p>
-  <p>{{ form.submit() }}</p>
-</form>
+  {{ wtf.quick_form(form) }}
 <p>Novo Usuário ? <a href="{{ url_for('register') }}">Clique para se registrar!</a></p>
 
 <p>Esqueceu sua senha ?
